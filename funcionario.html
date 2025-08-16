@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dados do Funcionário</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      background: #f5f7fa;
+    }
+    header {
+      background: linear-gradient(135deg, #2b5876, #4e4376);
+      color: white;
+      padding: 1rem 2rem;
+      text-align: center;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 15px;
+    }
+    header img {
+      height: 60px;
+    }
+    .container {
+      max-width: 900px;
+      margin: 2rem auto;
+      background: white;
+      padding: 2rem;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+    h2 {
+      color: #4e4376;
+      margin-bottom: 1rem;
+    }
+    .dados {
+      margin-bottom: 2rem;
+      line-height: 1.8;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+    table, th, td {
+      border: 1px solid #ddd;
+    }
+    th, td {
+      padding: 10px;
+      text-align: left;
+    }
+    th {
+      background: #4e4376;
+      color: white;
+    }
+    a {
+      color: #2b5876;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    input[type="file"] {
+      margin-top: 5px;
+    }
+    .logout {
+      margin-top: 20px;
+      text-align: right;
+    }
+    .logout button {
+      background: #d9534f;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .logout button:hover {
+      background: #c9302c;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Processo do Funcionário</h1>
+  </header>
+
+  <div class="container">
+    <h2>Dados Pessoais</h2>
+    <div class="dados" id="dados"></div>
+
+    <h2>Documentos do Processo</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Documento</th>
+          <th>Upload</th>
+          <th>Ação</th>
+        </tr>
+      </thead>
+      <tbody id="docs"></tbody>
+    </table>
+
+    <div class="logout">
+      <button onclick="logout()">Sair</button>
+    </div>
+  </div>
+
+  <script>
+    const funcionario = JSON.parse(localStorage.getItem("funcionario"));
+
+    if(!funcionario) {
+      window.location.href = "login.html";
+    }
+
+    document.getElementById("dados").innerHTML = `
+      <strong>Nome:</strong> ${funcionario.nome} <br>
+      <strong>Ano de Ingresso:</strong> ${funcionario.ano} <br>
+      <strong>Nivel/Area de Formacao:</strong> ${funcionario.nuit} <br>
+      <strong>Organica:</strong> ${funcionario.categoria}
+    `;
+
+    const documentos = [
+      "Bilhete de Identidade",
+      "Número Único de Identificação Tributária (NUIT)",
+      "Termo de Início de Funções",
+      "Nomeação Provisória",
+      "Nomeação Definitiva",
+      "Fichas de Classificação (últimos 3 anos)",
+      "Declaração da TSU",
+      "Último Provimento",
+      "Nomeação em Comissão de Serviço",
+      "Outros"
+    ];
+
+    const docsContainer = document.getElementById("docs");
+
+    documentos.forEach((doc, i) => {
+      docsContainer.innerHTML += `
+        <tr>
+          <td>${i+1}</td>
+          <td>${doc}</td>
+          <td><input type="file" id="upload${i}" onchange="salvarDocumento(${i}, '${doc}')"></td>
+          <td><a href="#" id="ver${i}" onclick="verDocumento(${i})">Ver Documento</a></td>
+        </tr>
+      `;
+    });
+
+    function salvarDocumento(index, nome) {
+      const fileInput = document.getElementById(`upload${index}`);
+      const file = fileInput.files[0];
+      if(file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          let docsSalvos = JSON.parse(localStorage.getItem("docsFuncionario")) || {};
+          docsSalvos[nome] = e.target.result; // guarda o Base64 do arquivo
+          localStorage.setItem("docsFuncionario", JSON.stringify(docsSalvos));
+          alert("Documento salvo com sucesso!");
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function verDocumento(index) {
+      const docsSalvos = JSON.parse(localStorage.getItem("docsFuncionario")) || {};
+      const nome = documentos[index];
+      if(docsSalvos[nome]) {
+        window.open(docsSalvos[nome], "_blank");
+      } else {
+        alert("Nenhum documento enviado para este campo.");
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem("funcionario");
+      localStorage.removeItem("docsFuncionario");
+      window.location.href = "login.html";
+    }
+  </script>
+</body>
+</html>

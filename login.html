@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Sistema do Funcionário</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #2b5876, #4e4376);
+      height: 100vh;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 10px; /* diminuído */
+    }
+    header img {
+      width: 80px; /* menor para reduzir espaço */
+      height: auto;
+      margin-bottom: 5px;
+    }
+    header h1, header h2 {
+      color: white;
+      font-size: 1rem;
+      margin: 2px 0; /* margens reduzidas */
+      line-height: 1.2; /* altura de linha mais compacta */
+    }
+    .login-box {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      width: 100%;
+      max-width: 350px;
+      text-align: center;
+    }
+    h2 {
+      margin-bottom: 1rem;
+      color: #333;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 0.5rem 0;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 1rem;
+      border: none;
+      background: #4e4376;
+      color: white;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    button:hover {
+      background: #2b5876;
+    }
+    .error {
+      color: red;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Cabeçalho com emblema -->
+  <header>
+    <img src="imag/emblema.png" alt="Emblema da República de Moçambique">
+    <h1>República de Moçambique</h1>
+    <h1>Governo do Distrito de Zavala</h1>
+    <h2>Serviço Distrital de Educação, Juventude e Tecnologia</h2>
+  </header>
+
+  <div class="login-box">
+    <h2>Login do Funcionário</h2>
+    <input type="text" id="username" placeholder="Usuário">
+    <input type="password" id="password" placeholder="Senha">
+    <button onclick="login()">Entrar</button>
+    <div class="error" id="error"></div>
+  </div>
+
+  <script>
+    const users = {
+      "antonio": { senha: "123456", nome: "António Estrela", ano: "2015", nuit: "123456789", categoria: "Técnico Superior" },
+      "maria": { senha: "654321", nome: "Maria João", ano: "2018", nuit: "987654321", categoria: "Assistente Administrativa" }
+    };
+
+    function login() {
+      const user = document.getElementById('username').value.trim();
+      const pass = document.getElementById('password').value.trim();
+      const error = document.getElementById('error');
+
+      if(users[user] && users[user].senha === pass) {
+        localStorage.setItem("funcionario", JSON.stringify(users[user]));
+        window.location.href = "funcionario.html";
+      } else {
+        error.textContent = "Usuário ou senha incorretos!";
+      }
+    }
+  </script>
+
+
+</html>
+
